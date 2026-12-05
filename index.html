@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Δημητρίου B2B Παραγγελίες</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for produce buyers, shipped-product feel
+   IDEA the order sheet a market stall hands its regulars, laid on a wooden crate
+   PICTURE the live catalogue itself: produce drawn as tiles with stock and the buyer's own price
+   COLOUR white ground, leaf green #1d5a2c dominant, crate wood #c8894a support, tomato #e0402a accent
+   TYPE Commissioner 800 titles + Commissioner text (full Greek)
+   LAYOUT laptop: top bar, catalogue grid + sticky cart column; phone: one column, cart as bottom bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#17201a,#e8efe9);--mut:light-dark(#5d6b61,#9aab9f);--line:light-dark(#e3e8e2,#26342b);--card:light-dark(#f5f8f3,#16221a);--g:light-dark(#1d5a2c,#5fbf73);--gs:light-dark(#e6f1e5,#1c3323);--wood:#c8894a;--tom:light-dark(#e0402a,#ff6a52);--on:light-dark(#fff,#0f1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,42px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.pri{background:var(--g);color:var(--on)}
+.pri:hover{filter:brightness(1.1)}
+.ghost{background:transparent;border:1px solid var(--line)}
+.danger{color:var(--tom)}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(4vw,16px);background:var(--g);color:var(--on)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.top nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.top nav button{background:transparent;color:inherit;opacity:.8}
+.top nav button.on{opacity:1;background:color-mix(in srgb,var(--on) 18%,transparent)}
+.who{display:flex;align-items:center;gap:10px;font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.t-r{background:#fde3d4;color:#8a3412}.t-w{background:#dcecff;color:#174a86}.t-a{background:#efe2ff;color:#55288a}.t-p{background:#fff1c2;color:#7a5800}.t-ok{background:#d9f2dc;color:#1d5a2c}
+.wrap{padding:24px max(4vw,16px) 90px;max-width:1300px;margin:0 auto}
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:#3cb15a;display:inline-block}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.bar input{flex:1 1 220px;width:auto}
+.chip{background:var(--card);border-radius:99px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.p{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;border:1px solid transparent}
+.ep.low,.p.low{border-color:color-mix(in srgb,var(--wood) 55%,transparent)}
+.p svg{width:100%;height:96px;background:linear-gradient(var(--gs),transparent);border-radius:12px}
+.meta{font-size:13px;color:var(--mut)}
+.price{font-size:22px;font-weight:800;white-space:nowrap}
+.price small{font-size:13px;font-weight:500;color:var(--mut)}
+.stock{font-size:13px;font-weight:600;white-space:nowrap}
+.ok{color:var(--g)}.lo{color:#b0661f}.no{color:var(--tom)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:auto}
+.qty button{width:44px;padding:0;background:var(--bg);border:1px solid var(--line)}
+.qty input{text-align:center;padding:0 4px}
+.qty .add{flex:1;width:auto}
+.cart{position:sticky;top:16px;background:var(--card);border-radius:18px;padding:18px;border-top:6px solid var(--wood)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.line .x{grid-column:2;justify-self:end;min-height:32px;padding:0 8px;background:transparent;color:var(--mut);font-size:13px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px;margin:14px 0;font-size:15px}
+.sum b{font-size:20px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);padding:18px 0;font-size:15px}
+.panel{background:var(--card);border-radius:16px;padding:18px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.hday{margin-top:16px;border-top:4px solid #c8894a}
+.htoc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.htoc a{padding:8px 14px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}.htoc a:hover{background:var(--g);color:var(--on)}
+.hsec{margin-top:14px;scroll-margin-top:16px}.hhead{display:flex;gap:14px;align-items:flex-start}.hhead h2{margin:0}.hhead .meta{margin:4px 0 0}
+.hn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--g);color:var(--on);display:grid;place-items:center;font-weight:800}
+.hsteps{margin:14px 0 0;padding-left:1.4em;display:grid;gap:8px;line-height:1.5}.hsteps li::marker{color:var(--g);font-weight:800}
+.htip{margin:14px 0 0;padding:10px 14px;border-left:4px solid #c8894a;background:light-dark(#fbf4ea,#2a2117);border-radius:0 10px 10px 0;font-size:15px}
+.go{margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);font-weight:800}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle}
+td input{min-height:36px;width:90px}
+.offer{background:var(--bg);border:2px solid var(--wood);border-radius:16px;padding:16px;margin-bottom:14px}
+.strike{text-decoration:line-through;color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hero{background:var(--g);color:var(--on);padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.hero svg{width:100%;max-height:340px}
+.hero p{max-width:34em;opacity:.9}
+.form{padding:clamp(28px,5vw,64px);max-width:520px}
+.demo{display:grid;gap:10px;margin:18px 0}
+.demo button{display:flex;justify-content:space-between;align-items:center;text-align:left;height:auto;padding:12px 14px;background:var(--card)}
+.msg{background:#fde3d4;color:#8a3412;border-radius:10px;padding:10px 12px;font-size:15px;margin:12px 0 0}
+.band{padding-inline:max(4vw,16px)}
+.eban{background:var(--gs);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(22px,3vw,40px)}
+.eban svg{width:100%;max-height:190px}
+.eban p{margin:8px 0 0;color:var(--mut);max-width:36em}
+.etools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+.etools input[type=search]{flex:1 1 220px;width:auto}
+.etools select{width:auto}
+.chk{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px}
+.chk input{width:20px;min-height:20px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.ep{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px;transition:box-shadow .2s}
+.ep:hover{box-shadow:0 6px 22px color-mix(in srgb,var(--ink) 12%,transparent)}
+.ep .pic{all:unset;cursor:pointer;display:block;border-radius:14px;background:radial-gradient(circle at 50% 60%,var(--gs),var(--card));padding:8px 0}
+.ep .pic svg{width:100%;height:140px}
+.ep .pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.ep .pic:has(img){padding:0}
+.modal .pic img{width:100%;height:100%;min-height:240px;object-fit:cover;border-radius:16px;display:block}
+.th{width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--card);display:grid;place-items:center}
+.th img,.th svg{width:100%;height:100%;object-fit:cover}
+.up{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;margin:0;color:var(--ink);white-space:nowrap}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up:focus-within{outline:3px solid var(--wood)}
+details.cred{font-size:13px;color:var(--mut)}
+details.cred summary{cursor:pointer;min-height:32px}
+.ep .pic:focus-visible{outline:3px solid var(--wood)}
+.ep h3 button{all:unset;cursor:pointer}
+.ep .act{margin-top:auto;padding-top:8px}
+.ep .act button{width:100%}
+.vat{font-size:13px;color:var(--mut);white-space:nowrap}
+.ov{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px;z-index:8}
+.modal{background:var(--bg);border-radius:20px;max-width:720px;width:100%;max-height:90vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px}
+.modal .pic{background:radial-gradient(circle at 50% 60%,var(--gs),var(--card));border-radius:16px;display:grid;place-items:center}
+.modal svg{width:100%;height:240px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:12px 0}
+.facts dt{color:var(--mut)}.facts dd{margin:0}
+.fcart{position:fixed;right:16px;bottom:16px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:700px){.eban{grid-template-columns:minmax(0,1fr)}.eban svg{max-height:120px}.modal{grid-template-columns:minmax(0,1fr)}.modal svg{height:160px}}
+@media(max-width:600px){.egrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ep .pic svg{height:96px}}
+.dchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.dchip{flex:none;display:grid;min-width:64px;height:auto;padding:6px 10px;line-height:1.25;background:var(--bg);border:1px solid var(--line);font-weight:500;font-size:14px}
+.dchip b{font-size:16px}
+.dchip.on{background:var(--g);color:var(--on);border-color:var(--g)}
+.slots{display:grid;gap:6px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+.slot.on{border:2px solid var(--g);background:var(--gs)}
+.slot:disabled{opacity:.5;cursor:not-allowed}
+.occ{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px;height:32px;overflow:hidden;min-width:90px}
+.occ i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--g) 32%,transparent)}
+.occ.full i{background:color-mix(in srgb,var(--tom) 40%,transparent)}
+.occ span{position:relative;display:block;text-align:center;line-height:30px;font-size:14px;font-weight:600;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;transition:opacity .3s}
+.note{font-size:13px;color:var(--mut)}
+.mob{display:none}
+@media(max-width:900px){.shop{grid-template-columns:minmax(0,1fr)}.cart{position:static}.mob{display:flex;position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:var(--g);color:var(--on);justify-content:space-between;align-items:center;z-index:5}.mob button{background:var(--on);color:var(--g)}}
+@media(max-width:700px){.login{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px}}
+@media(max-width:600px){.top nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.top nav button{flex:none;padding:0 12px}.who{margin-left:auto}.who>span:first-child{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p svg{height:72px}.price{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" style="opacity:0;pointer-events:none"></div>
+<script>
+{
+const CRED=[[1, "tomato reds", "Muffet", "BY 2.0", "https://www.flickr.com/photos/53133240@N00/6008732654"], [2, "cucumbers en route to pickledom", "Stacy Spensley", "BY 2.0", "https://www.flickr.com/photos/21001756@N06/4749930477"], [3, "Good morning lettuce head Bom dia cabeça de alface", "Rogerio da Silva", "BY 2.0", "https://www.flickr.com/photos/44738651@N04/24612207901"], [4, "Potatoes", "16:9clue", "BY 2.0", "https://www.flickr.com/photos/53255320@N07/6762195603"], [5, "Onions", "JeepersMedia", "BY 2.0", "https://www.flickr.com/photos/39160147@N03/16078329022"], [6, "Red Bell Peppers", "Scott 97006", "BY 2.0", "https://www.flickr.com/photos/29487672@N07/14771872333"], [7, "lemons", "Muffet", "BY 2.0", "https://www.flickr.com/photos/53133240@N00/7435919384"], [8, "Orange fruit", "piropiro3", "BY 2.0", "https://www.flickr.com/photos/65630793@N05/16477263453"], [9, "Red Apples", "mari27454 (Marialba Italia)", "BY 2.0", "https://www.flickr.com/photos/23008537@N05/8250633862"], [10, "banana", "keepon", "BY 2.0", "https://www.flickr.com/photos/44124364575@N01/15288615"], [11, "crab rangoon with some nice dipping sauces", "jeffreyw", "BY 2.0", "https://www.flickr.com/photos/7927684@N03/4411368535"], [13, "homemade mayonnaise", "Stacy Spensley", "BY 2.0", "https://www.flickr.com/photos/21001756@N06/4059871654"], [15, "watermelon", "nutrilover", "BY 2.0", "https://www.flickr.com/photos/40994455@N06/3799968960"]];
+const CATS={veg:'Λαχανικά',fruit:'Φρούτα',sauce:'Σάλτσες & Σως'};
+const DN=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const off=n=>{const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const seed=()=>({
+products:[
+{id:1,img:'img/p1.jpg',code:'ΛΧ-0101',name:'Ντομάτα Κρήτης',cat:'veg',unit:'kg',origin:'Ιεράπετρα',stock:420,ret:1.85,whs:1.45,shape:'round',col:'#e0402a',info:'Υδροπονική, κατηγορία Α'},
+{id:2,img:'img/p2.jpg',code:'ΛΧ-0102',name:'Αγγούρι',cat:'veg',unit:'τεμ',origin:'Τριφυλία',stock:600,ret:0.55,whs:0.40,shape:'long',col:'#3c8a3a',info:'Θερμοκηπίου'},
+{id:3,img:'img/p3.jpg',code:'ΛΧ-0110',name:'Μαρούλι Ρομάνα',cat:'veg',unit:'τεμ',origin:'Μαραθώνας',stock:35,ret:0.80,whs:0.58,shape:'leaf',col:'#6cbf4a',info:'Κοπή ημέρας'},
+{id:4,img:'img/p4.jpg',code:'ΛΧ-0120',name:'Πατάτα Νάξου',cat:'veg',unit:'kg',origin:'Νάξος',stock:1500,ret:0.95,whs:0.72,shape:'round',col:'#c8a15a',info:'Τσουβάλι 25kg κατόπιν αιτήματος'},
+{id:5,img:'img/p5.jpg',code:'ΛΧ-0131',name:'Κρεμμύδι ξερό',cat:'veg',unit:'kg',origin:'Θήβα',stock:800,ret:0.70,whs:0.52,shape:'round',col:'#d9a441',info:'Χρυσό'},
+{id:6,img:'img/p6.jpg',code:'ΛΧ-0140',name:'Πιπεριά Φλωρίνης',cat:'veg',unit:'kg',origin:'Φλώρινα',stock:0,ret:3.20,whs:2.60,shape:'long',col:'#b8261b',info:'Νέα παραλαβή Πέμπτη'},
+{id:7,img:'img/p7.jpg',code:'ΛΧ-0155',name:'Λεμόνι',cat:'fruit',unit:'kg',origin:'Άργος',stock:260,ret:1.40,whs:1.05,shape:'round',col:'#f2cf2a',info:'Ανεπεξέργαστο'},
+{id:8,img:'img/p8.jpg',code:'ΦΡ-0201',name:'Πορτοκάλι Μερλίν',cat:'fruit',unit:'kg',origin:'Λακωνία',stock:900,ret:0.90,whs:0.65,shape:'round',col:'#f08a1c',info:'Χυμού'},
+{id:9,img:'img/p9.jpg',code:'ΦΡ-0215',name:'Μήλο Ζαγοράς',cat:'fruit',unit:'kg',origin:'Πήλιο',stock:18,ret:2.10,whs:1.70,shape:'round',col:'#c7322b',info:'ΠΟΠ'},
+{id:10,img:'img/p10.jpg',code:'ΦΡ-0230',name:'Μπανάνα',cat:'fruit',unit:'kg',origin:'Εκουαδόρ',stock:340,ret:1.60,whs:1.30,shape:'long',col:'#f5d23b',info:'Ωρίμανση 5'},
+{id:11,img:'img/p11.jpg',code:'ΣΣ-0301',name:'Κέτσαπ 5kg',cat:'sauce',unit:'δοχ',origin:'Ελλάδα',stock:75,ret:9.90,whs:8.20,shape:'jar',col:'#c4281d',info:'Επαγγελματική συσκευασία'},
+{id:12,code:'ΣΣ-0305',name:'Μουστάρδα 3kg',cat:'sauce',unit:'δοχ',origin:'Ελλάδα',stock:40,ret:8.40,whs:6.90,shape:'jar',col:'#e2b01e',info:'Απαλή'},
+{id:13,img:'img/p13.jpg',code:'ΣΣ-0310',name:'Μαγιονέζα 5L',cat:'sauce',unit:'δοχ',origin:'Ελλάδα',stock:9,ret:14.50,whs:12.10,shape:'jar',col:'#f3e6b8',info:'Πλήρης'},
+{id:14,code:'ΣΣ-0320',name:'Σως BBQ 1L',cat:'sauce',unit:'φιάλη',origin:'Ελλάδα',stock:120,ret:4.30,whs:3.50,shape:'bottle',col:'#6b2a17',info:'Καπνιστή'},
+{id:15,img:'img/p15.jpg',code:'ΦΡ-0250',name:'Καρπούζι',cat:'fruit',unit:'kg',origin:'Ηλεία',stock:0,ret:0.60,whs:0.42,shape:'round',col:'#2f7a34',info:'Εκτός εποχής',active:false}],
+users:[
+{id:1,biz:'Ταβέρνα Το Λιμάνι',name:'Νίκος Π.',afm:'801234567',email:'limani@demo.gr',pw:'1234',group:'retail',status:'active'},
+{id:2,biz:'Μανάβικο Φρέσκο Καλάθι',name:'Μαρία Κ.',afm:'099887766',email:'kalathi@demo.gr',pw:'1234',group:'wholesale',status:'active'},
+{id:3,biz:'Burger Lab Κολωνάκι',name:'Γιώργος Α.',afm:'802223344',email:'burgerlab@demo.gr',pw:'1234',group:'retail',status:'active'},
+{id:4,biz:'Οπωροπωλείο Αθηνά',name:'Ελένη Σ.',afm:'077665544',email:'athina@demo.gr',pw:'1234',group:'wholesale',status:'pending'},
+{id:9,biz:'Διαχείριση',name:'Εσείς',afm:'',email:'admin@dimitriou.gr',pw:'admin',group:'admin',status:'active'}],
+orders:[
+{id:1,no:'ΠΑΡ-1041',user:1,date:'04/12 08:12',items:[{pid:1,qty:20,price:1.85},{pid:2,qty:30,price:0.55},{pid:11,qty:2,price:9.9}],status:'Καταχωρήθηκε στο Entersoft',deliv:{date:off(1),slot:'s1'}},
+{id:2,no:'ΠΑΡ-1042',user:2,date:'04/12 09:40',items:[{pid:8,qty:150,price:0.65},{pid:7,qty:40,price:1.05}],status:'Σε φόρτωση',deliv:{date:off(1),slot:'s1'}},
+{id:3,no:'ΠΑΡ-1043',user:3,date:'05/12 07:55',items:[{pid:1,qty:15,price:1.85},{pid:12,qty:1,price:8.4},{pid:14,qty:6,price:4.3}],status:'Καταχωρήθηκε στο Entersoft',deliv:{date:off(1),slot:'s2'}}],
+offers:[{id:1,no:'ΠΡΟ-077',title:'Σάλτσες για την εβδομάδα',to:[1,3],items:[{pid:11,price:8.90},{pid:12,price:7.60}],until:'2026-12-12',note:'Ειδική τιμή για παραγγελία έως Παρασκευή.',sent:'03/12',status:{1:'Νέα',3:'Αποδεκτή'}}],
+sync:'10:42',
+delivery:{days:[1,2,3,4,5,6],cutoff:'22:00',horizon:7,blocked:['2026-12-25','2026-12-26','2027-01-01','2027-01-06'],
+slots:[{id:'s1',label:'06:00–09:00',cap:8,on:true},{id:'s2',label:'09:00–12:00',cap:8,on:true},{id:'s3',label:'12:00–15:00',cap:5,on:false}]}});
+let S;try{S=JSON.parse(localStorage.getItem('b2b-dimitriou-4'))}catch(e){}
+if(!S||!S.products)S=seed();
+let delSel=null,es={cat:'all',q:'',sort:'name',stock:false},det=null,loginMsg='',me=null,view='shop',cat='all',q='',cart={},draft=null,busy=false;
+const save=()=>{try{localStorage.setItem('b2b-dimitriou-4',JSON.stringify(S))}catch(e){}};
+const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=k=>{const d=pd(k);return `${DN[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`};
+const isLate=()=>{const n=new Date(),[h,m]=S.delivery.cutoff.split(':').map(Number);return n.getHours()*60+n.getMinutes()>=h*60+m};
+const dayState=i=>{const D=S.delivery,k=off(i),d=pd(k);if(i===1&&isLate())return [k,'Έκλεισε (μετά τις '+D.cutoff+')'];if(!D.days.includes(d.getDay()))return [k,'Χωρίς παράδοση'];if(D.blocked.includes(k))return [k,'Κλειστά'];return [k,''] };
+const availDates=()=>{const o=[];for(let i=1;i<=S.delivery.horizon;i++){const [k,why]=dayState(i);if(!why)o.push(k)}return o};
+const booked=(k,s)=>S.orders.filter(o=>o.deliv&&o.deliv.date===k&&o.deliv.slot===s).length;
+const actSlots=()=>S.delivery.slots.filter(x=>x.on);
+const slotL=id=>S.delivery.slots.find(x=>x.id===id)?.label||'';
+const fmtDel=o=>o.deliv?`${fmtD(o.deliv.date)}, ${esc(slotL(o.deliv.slot))}`:'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('el-GR',{style:'currency',currency:'EUR'});
+const P=id=>S.products.find(p=>p.id===id);
+const U=id=>S.users.find(u=>u.id===id);
+const GN={retail:'Λιανική',wholesale:'Χονδρική',admin:'Διαχειριστής'};
+const GT={retail:'t-r',wholesale:'t-w',admin:'t-a'};
+const price=(u,p)=>u.group==='wholesale'?p.whs:p.ret;
+const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const total=items=>items.reduce((a,i)=>a+i.qty*i.price,0);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,2600)};
+const ico=p=>{const c=p.col,lf='<path d="M30 14c4-8 12-8 14-6-3 5-8 7-14 6z" fill="#3f8f3a"/>';
+const shapes={round:`<circle cx="30" cy="36" r="17" fill="${c}"/><circle cx="24" cy="30" r="5" fill="#fff" opacity=".28"/>${lf}`,
+long:`<ellipse cx="30" cy="34" rx="22" ry="9" fill="${c}" transform="rotate(-25 30 34)"/><ellipse cx="24" cy="32" rx="9" ry="2.5" fill="#fff" opacity=".3" transform="rotate(-25 30 34)"/>`,
+leaf:`<circle cx="22" cy="36" r="12" fill="${c}"/><circle cx="38" cy="36" r="12" fill="#4f9e38"/><circle cx="30" cy="28" r="13" fill="${c}"/><path d="M30 44V24" stroke="#d8f0c0" stroke-width="2"/>`,
+jar:`<rect x="16" y="20" width="28" height="32" rx="5" fill="${c}"/><rect x="18" y="14" width="24" height="8" rx="2" fill="#2b2b2b"/><rect x="20" y="30" width="20" height="12" rx="2" fill="#fff" opacity=".85"/>`,
+bottle:`<path d="M24 22h12l3 8v22H21V30z" fill="${c}"/><rect x="26" y="10" width="8" height="12" rx="2" fill="#2b2b2b"/><rect x="23" y="34" width="14" height="10" fill="#fff" opacity=".8"/>`};
+return `<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="30" cy="54" rx="16" ry="2.5" fill="#000" opacity=".12"/>${shapes[p.shape]}</svg>`};
+const photo=p=>p.photo||p.img?`<img src="${esc(p.photo||p.img)}" alt="${esc(p.name)}" loading="lazy">`:ico(p);
+const stockTxt=p=>p.stock<=0?'<span class="stock no">Εξαντλήθηκε</span>':p.stock<50?`<span class="stock lo">Λίγα: ${p.stock} ${esc(p.unit)}</span>`:`<span class="stock ok">Διαθέσιμα: ${p.stock} ${esc(p.unit)}</span>`;
+const cartItems=()=>Object.entries(cart).map(([pid,c])=>({pid:+pid,qty:c.qty,price:c.price??price(me,P(+pid)),offer:c.offer}));
+
+function top(){const tabs=me.group==='admin'?[['dash','Πίνακας'],['aorders','Παραγγελίες'],['users','Πελάτες'],['prods','Προϊόντα & τιμές'],['offers','Προσφορές'],['deliv','Παραδόσεις'],['eshop','E-shop (προβολή)'],['help','Οδηγός']]:[['eshop','Προϊόντα'],['myoffers','Προσφορές'+(myOffers().filter(o=>o.status[me.id]==='Νέα').length?' •':'')],['myorders','Οι παραγγελίες μου']];
+return `<header class="top"><div class="logo">${crate(30)}Δημητρίου</div><nav>${tabs.map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('')}</nav><div class="who"><span>${esc(me.biz)}</span><span class="tag ${GT[me.group]}">${GN[me.group]}</span><button class="ghost" data-act="logout" style="color:inherit;border-color:currentColor">Έξοδος</button></div></header>`}
+const crate=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="16" width="32" height="20" rx="2" fill="#c8894a"/><path d="M4 23h32M4 30h32" stroke="#8d5a2a" stroke-width="2"/><circle cx="13" cy="13" r="6" fill="#e0402a"/><circle cx="25" cy="12" r="6" fill="#f08a1c"/><circle cx="19" cy="9" r="5" fill="#6cbf4a"/></svg>`;
+const syncLine=()=>`<div class="sync"><span class="dot"></span>Διαθεσιμότητα από Entersoft · τελευταίος συγχρονισμός ${esc(S.sync)}</div>`;
+
+const myOffers=()=>S.offers.filter(o=>o.to.includes(me.id));
+function myoffers(){const l=myOffers();return `<div class="wrap"><h1>Προσφορές για εσάς</h1><p class="meta">Προσωπικές τιμές από τον προμηθευτή σας. Η αποδοχή βάζει τα είδη στο καλάθι με την τιμή της προσφοράς.</p>
+${l.map(o=>`<div class="offer"><div class="row" style="justify-content:space-between"><h2>${esc(o.title)}</h2><span class="tag ${o.status[me.id]==='Νέα'?'t-p':'t-ok'}">${esc(o.status[me.id])}</span></div><p class="meta">${esc(o.no)} · ισχύει έως ${esc(o.until.split('-').reverse().join('/'))}</p>${o.note?`<p>${esc(o.note)}</p>`:''}
+<div class="scroll"><table class="stack"><thead><tr><th>Προϊόν</th><th class="num">Κανονική</th><th class="num">Προσφορά</th><th>Ποσότητα</th></tr></thead><tbody>${o.items.map(i=>{const p=P(i.pid);return `<tr><td>${esc(p.name)}</td><td class="num"><span class="strike">${eur(price(me,p))}</span></td><td class="num"><b>${eur(i.price)}</b> / ${esc(p.unit)}</td><td><input id="oq-${o.id}-${p.id}" inputmode="numeric" value="1"></td></tr>`}).join('')}</tbody></table></div>
+<button class="pri" data-accept="${o.id}" style="margin-top:12px">Αποδοχή και προσθήκη στο καλάθι</button></div>`).join('')||'<p class="empty">Δεν υπάρχουν ενεργές προσφορές αυτή τη στιγμή.</p>'}</div>`}
+
+function ordersTable(list,admin){return `<div class="scroll"><table class="stack"><thead><tr><th>Αριθμός</th><th>Ημ/νία</th>${admin?'<th>Πελάτης</th>':''}<th>Είδη</th><th class="num">Αξία</th><th>Παράδοση</th><th>Κατάσταση</th><th></th></tr></thead><tbody>${list.slice().reverse().map(o=>{const u=U(o.user);return `<tr><td><b>${esc(o.no)}</b></td><td>${esc(o.date)}</td>${admin?`<td>${esc(u.biz)} <span class="tag ${GT[u.group]}">${GN[u.group]}</span></td>`:''}<td>${o.items.map(i=>esc(P(i.pid).name)).join(', ')}</td><td class="num">${eur(total(o.items))}</td><td>${fmtDel(o)}${o.note?`<br><span class="meta">${esc(o.note)}</span>`:''}</td><td>${esc(o.status)}</td><td>${admin?`<select data-st="${o.id}" aria-label="Κατάσταση">${['Καταχωρήθηκε στο Entersoft','Σε φόρτωση','Παραδόθηκε'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`:`<button class="ghost" data-re="${o.id}">Ξανά</button>`}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Καμία παραγγελία ακόμη.</td></tr>'}</tbody></table></div>`}
+
+function dash(){const today=S.orders.filter(o=>o.date.startsWith(now().slice(0,5))),pend=S.users.filter(u=>u.status==='pending'),low=S.products.filter(p=>p.stock<50);
+return `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>Καλημέρα. ${today.length} παραγγελίες σήμερα.</h1><div class="row">${syncLine()}<button class="ghost" data-act="sync">Συγχρονισμός τώρα</button></div></div>
+<div class="kpis"><div class="kpi"><span class="meta">Αξία σήμερα</span><b>${eur(today.reduce((a,o)=>a+total(o.items),0))}</b></div><div class="kpi"><span class="meta">Εγγραφές προς έγκριση</span><b>${pend.length}</b></div><div class="kpi"><span class="meta">Ανοιχτές προσφορές</span><b>${S.offers.length}</b></div><div class="kpi"><span class="meta">Παραδόσεις ${fmtD(off(1))}</span><b>${S.orders.filter(o=>o.deliv&&o.deliv.date===off(1)).length}</b></div><div class="kpi"><span class="meta">Χαμηλό απόθεμα</span><b>${low.length}</b></div></div>
+<div class="cols"><div class="panel"><h2>Πρόσφατες παραγγελίες</h2>${ordersTable(S.orders.slice(-5),true)}</div><div><div class="panel"><h2>Προς έγκριση</h2>${pend.map(u=>`<div class="line"><span><b>${esc(u.biz)}</b><br><span class="meta">ΑΦΜ ${esc(u.afm)} · ζητά ${GN[u.group]}</span></span><span class="row" style="gap:6px"><button class="pri" data-ok="${u.id}">Έγκριση</button><button class="ghost danger" data-no="${u.id}">Απόρριψη</button></span></div>`).join('')||'<p class="empty">Καμία εκκρεμότητα.</p>'}</div>
+<div class="panel"><h2>Χαμηλό απόθεμα στο Entersoft</h2>${low.map(p=>`<div class="line"><span>${esc(p.name)}</span>${stockTxt(p)}</div>`).join('')}</div></div></div></div>`}
+
+function users(){return `<div class="wrap"><h1>Πελάτες</h1><p class="meta">Κανείς δεν παραγγέλνει χωρίς έγκριση. Ελέγξτε το ΑΦΜ, ορίστε σε ποια ομάδα τιμών ανήκει κάθε πελάτης. Στην παραγωγική έκδοση ο λογαριασμός συνδέεται με τον κωδικό πελάτη στο Entersoft.</p><div class="panel scroll"><table class="stack"><thead><tr><th>Επιχείρηση</th><th>Υπεύθυνος</th><th>ΑΦΜ</th><th>Email / τηλ.</th><th>Ομάδα τιμών</th><th>Κατάσταση</th></tr></thead><tbody>${S.users.filter(u=>u.group!=='admin').map(u=>`<tr><td><b>${esc(u.biz)}</b></td><td>${esc(u.name)}</td><td>${esc(u.afm)}</td><td>${esc(u.email)}${u.tel?'<br>'+esc(u.tel):''}</td><td><select data-grp="${u.id}" aria-label="Ομάδα"><option value="retail" ${u.group==='retail'?'selected':''}>Λιανική</option><option value="wholesale" ${u.group==='wholesale'?'selected':''}>Χονδρική</option></select></td><td>${u.status==='pending'?`<span class="row" style="gap:6px"><button class="pri" data-ok="${u.id}">Έγκριση</button><button class="ghost danger" data-no="${u.id}">Απόρριψη</button></span>`:u.status==='rejected'?`<button class="ghost" data-ok="${u.id}">Ενεργοποίηση</button>`:`<span class="row" style="gap:6px"><span class="tag t-ok">Ενεργός</span><button class="ghost danger" data-no="${u.id}">Απενεργοποίηση</button></span>`}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+function prods(){return `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>Προϊόντα & τιμές</h1><div class="row">${syncLine()}<button class="ghost" data-act="sync">Συγχρονισμός τώρα</button></div></div><p class="meta">Απόθεμα και κωδικοί έρχονται από το Entersoft και δεν αλλάζουν εδώ. Οι τιμές ανά ομάδα μπορούν να έρχονται από τους τιμοκαταλόγους του ERP ή να ορίζονται εδώ. Μόνο τα ενεργά προϊόντα εμφανίζονται στο e-shop και στον κατάλογο πελατών. Ανεβάστε δικές σας φωτογραφίες, κατά προτίμηση τετράγωνες, τουλάχιστον 800×800.</p>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Φωτογραφία</th><th>Κωδικός</th><th>Προϊόν</th><th>Μον.</th><th class="num">Απόθεμα</th><th>Λιανική €</th><th>Χονδρική €</th><th>Ενεργό στο e-shop</th></tr></thead><tbody>${S.products.map(p=>`<tr><td><div class="row" style="flex-wrap:nowrap"><div class="th">${photo(p)}</div><div style="display:grid;gap:4px"><label class="up">Ανέβασμα<input type="file" accept="image/*" id="ph-${p.id}" data-photo="${p.id}"></label>${p.photo?`<button class="x danger" style="background:none;min-height:28px;padding:0" data-unphoto="${p.id}">Αφαίρεση</button>`:''}</div></div></td><td>${esc(p.code)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.unit)}</td><td class="num">${stockTxt(p)}</td><td><input id="pr-${p.id}" data-pr="${p.id}" data-k="ret" inputmode="decimal" value="${p.ret.toFixed(2)}" aria-label="Λιανική"></td><td><input id="pw-${p.id}" data-pr="${p.id}" data-k="whs" inputmode="decimal" value="${p.whs.toFixed(2)}" aria-label="Χονδρική"></td><td><label class="chk"><input type="checkbox" id="pa-${p.id}" data-active="${p.id}" ${p.active!==false?'checked':''}>${p.active!==false?'Ναι':'Όχι'}</label></td></tr>`).join('')}</tbody></table></div></div>`}
+
+function offers(){draft??={title:'',to:[],items:[],until:'',note:''};const cust=S.users.filter(u=>u.group!=='admin'&&u.status==='active');
+return `<div class="wrap"><h1>Προσφορές</h1><div class="cols" style="margin-top:18px"><div class="panel"><h2>Νέα προσφορά</h2>
+<label for="of-t">Τίτλος</label><input id="of-t" value="${esc(draft.title)}" placeholder="π.χ. Εσπεριδοειδή εβδομάδας">
+<label>Παραλήπτες</label><div class="row"><button class="ghost" data-pick="retail">Όλη η λιανική</button><button class="ghost" data-pick="wholesale">Όλη η χονδρική</button></div>
+${cust.map(u=>`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="to-${u.id}" data-to="${u.id}" ${draft.to.includes(u.id)?'checked':''} style="width:20px;min-height:20px">${esc(u.biz)} <span class="tag ${GT[u.group]}">${GN[u.group]}</span></label>`).join('')}
+<label for="of-p">Προσθήκη προϊόντος</label><div class="row"><select id="of-p" style="flex:1 1 200px;width:auto">${S.products.filter(p=>p.active!==false).map(p=>`<option value="${p.id}">${esc(p.name)} (Λ ${p.ret.toFixed(2)} / Χ ${p.whs.toFixed(2)})</option>`).join('')}</select><button class="ghost" data-act="additem">Προσθήκη</button></div>
+${draft.items.length?`<div class="scroll"><table><thead><tr><th>Προϊόν</th><th>Τιμή προσφοράς €</th><th></th></tr></thead><tbody>${draft.items.map((i,n)=>`<tr><td>${esc(P(i.pid).name)}</td><td><input id="di-${n}" data-di="${n}" inputmode="decimal" value="${i.price.toFixed(2)}"></td><td><button class="x danger" style="background:none" data-dx="${n}">Αφαίρεση</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Δεν έχετε προσθέσει προϊόντα.</p>'}
+<label for="of-u">Ισχύει έως</label><input id="of-u" type="date" value="${esc(draft.until)}"><label for="of-n">Μήνυμα προς τον πελάτη</label><textarea id="of-n" rows="2">${esc(draft.note)}</textarea>
+<button class="pri" data-act="send" style="margin-top:14px;width:100%">Αποστολή προσφοράς</button><p class="note">Ο πελάτης τη βλέπει στον λογαριασμό του. Στην κανονική εφαρμογή θα παίρνει και email ή Viber με link.</p></div>
+<div><h2 style="margin-bottom:12px">Απεσταλμένες</h2>${S.offers.slice().reverse().map(o=>`<div class="offer"><div class="row" style="justify-content:space-between"><h3>${esc(o.title)}</h3><span class="meta">${esc(o.no)} · ${esc(o.sent)}</span></div><p class="meta">${o.items.map(i=>esc(P(i.pid).name)+' '+eur(i.price)).join(' · ')}</p>${o.to.map(id=>`<div class="row" style="justify-content:space-between;font-size:15px"><span>${esc(U(id).biz)}</span><span class="tag ${o.status[id]==='Νέα'?'t-p':'t-ok'}">${esc(o.status[id])}</span></div>`).join('')}</div>`).join('')}</div></div></div>`}
+
+function deliv(){const D=S.delivery,sl=actSlots();
+const grid=Array.from({length:D.horizon},(_,j)=>dayState(j+1)).map(([k,why])=>`<tr><td><b>${fmtD(k)}</b></td>${why?`<td colspan="${sl.length||1}" class="meta">${esc(why)}</td>`:sl.map(x=>{const b=booked(k,x.id),p=Math.min(100,b/x.cap*100);return `<td><div class="occ ${b>=x.cap?'full':''}"><i style="width:${p}%"></i><span>${b} / ${x.cap}</span></div></td>`}).join('')}</tr>`).join('');
+return `<div class="wrap"><h1>Παραδόσεις</h1><p class="meta">Εδώ ορίζετε πότε μπορείτε να παραδώσετε. Ο πελάτης βλέπει στο καλάθι μόνο τις ημέρες και τις ώρες που επιτρέπουν αυτοί οι κανόνες, και διαλέγει την ιδανική του.</p>
+<div class="panel" style="margin-top:16px"><h2>Πρόγραμμα επόμενων ${D.horizon} ημερών</h2><p class="meta">Παραγγελίες ανά ζώνη, προς το μέγιστο που δέχεστε.</p><div class="scroll"><table><thead><tr><th>Ημέρα</th>${sl.map(x=>`<th>${esc(x.label)}</th>`).join('')}</tr></thead><tbody>${grid}</tbody></table></div></div>
+<div class="cols"><div class="panel"><h2>Κανόνες</h2><label>Ημέρες παράδοσης</label><div class="row">${[1,2,3,4,5,6,0].map(i=>`<label class="chk"><input type="checkbox" id="dd-${i}" data-dday="${i}" ${D.days.includes(i)?'checked':''}>${DN[i]}</label>`).join('')}</div>
+<label for="dl-cut">Ώρα κλεισίματος για παράδοση την επόμενη μέρα</label><input id="dl-cut" type="time" value="${esc(D.cutoff)}" style="max-width:160px">
+<label for="dl-hor">Δέχομαι παραγγελίες έως τόσες μέρες μπροστά</label><input id="dl-hor" type="number" min="1" max="30" value="${D.horizon}" style="max-width:120px">
+<label for="dl-bd">Κλειστές ημέρες (αργίες, άδειες)</label><div class="row"><input id="dl-bd" type="date" style="max-width:200px"><button class="ghost" data-act="addblock">Προσθήκη</button></div>
+<div class="row" style="margin-top:8px">${D.blocked.slice().sort().map(k=>`<span class="tag t-p">${fmtD(k)}/${k.slice(0,4)} <button class="x" style="min-height:24px;padding:0 4px;background:none" data-bx="${k}" aria-label="Αφαίρεση">✕</button></span>`).join('')||'<span class="note">Καμία</span>'}</div></div>
+<div class="panel"><h2>Ζώνες ώρας</h2><p class="meta">Το μέγιστο είναι πόσες παραγγελίες μπορείτε να παραδώσετε σε κάθε ζώνη. Όταν γεμίσει, ο πελάτης βλέπει «Πλήρες».</p><div class="scroll"><table><thead><tr><th>Ώρες</th><th>Μέγιστο</th><th>Ενεργή</th><th></th></tr></thead><tbody>${D.slots.map((x,n)=>`<tr><td><input id="sl-l-${n}" data-sl="${n}" data-k="label" value="${esc(x.label)}" style="width:150px"></td><td><input id="sl-c-${n}" data-sl="${n}" data-k="cap" type="number" min="1" value="${x.cap}" style="width:80px"></td><td><input type="checkbox" id="sl-o-${n}" data-sl="${n}" data-k="on" ${x.on?'checked':''} style="width:20px;min-height:20px"></td><td><button class="x danger" style="background:none" data-slx="${n}">Αφαίρεση</button></td></tr>`).join('')}</tbody></table></div><button class="ghost" data-act="addslot" style="margin-top:10px">Νέα ζώνη</button></div></div></div>`}
+const ADMIN_V=['dash','aorders','users','prods','offers','deliv','help'];
+const go=(v,t)=>`<button class="ghost go" data-v="${v}">${t} →</button>`;
+function help(){const pend=S.users.filter(u=>u.status==='pending').length;
+const sec=(id,n,t,lead,steps,tip,v,vt)=>`<section class="panel hsec" id="h-${id}"><div class="hhead"><span class="hn">${n}</span><div><h2>${t}</h2><p class="meta">${lead}</p></div></div><ol class="hsteps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${tip?`<p class="htip"><b>Καλό να ξέρετε:</b> ${tip}</p>`:''}${go(v,vt)}</section>`;
+return `<div class="wrap"><h1>Οδηγός διαχειριστή</h1><p class="meta">Τι μπορείτε να κάνετε από τη διαχείριση και πώς. Αυτή η σελίδα φαίνεται μόνο σε διαχειριστές.</p>
+<div class="panel hday"><h2>Η μέρα σας σε 5 βήματα</h2><ol class="hsteps"><li><b>Πίνακας:</b> δείτε τις παραγγελίες της ημέρας, τις παραδόσεις αύριο και το χαμηλό απόθεμα.</li><li><b>Εγκρίσεις:</b> εγκρίνετε τις νέες εγγραφές${pend?` (τώρα περιμένουν <b>${pend}</b>)`:''}.</li><li><b>Παραγγελίες:</b> ελέγξτε τι ήρθε και για πότε ζητήθηκε η παράδοση.</li><li><b>Παραδόσεις:</b> αν γέμισε μια ζώνη ή κλείνετε κάποια μέρα, αλλάξτε το εδώ.</li><li><b>Προσφορές:</b> στείλτε προσφορά για ό,τι έχει περίσσεια ή λήγει σύντομα.</li></ol></div>
+<nav class="htoc">${[['dash','Πίνακας'],['users','Πελάτες και εγκρίσεις'],['aorders','Παραγγελίες'],['prods','Προϊόντα και τιμές'],['offers','Προσφορές'],['deliv','Παραδόσεις'],['eshop','E-shop'],['erp','Τι μένει στο Entersoft']].map(([k,t])=>`<a href="#h-${k}">${t}</a>`).join('')}</nav>
+${sec('dash',1,'Πίνακας','Η πρώτη οθόνη μετά την είσοδο: τι χρειάζεται προσοχή σήμερα.',[
+'Πάνω βλέπετε αριθμούς: αξία παραγγελιών σήμερα, εγγραφές προς έγκριση, ανοιχτές προσφορές, παραδόσεις αύριο, είδη με χαμηλό απόθεμα.',
+'Στη στήλη «Προς έγκριση» εγκρίνετε ή απορρίπτετε νέους πελάτες χωρίς να αλλάξετε σελίδα.',
+'Το «Συγχρονισμός τώρα» φέρνει αμέσως απόθεμα και τιμές από το Entersoft, χωρίς να περιμένετε τον αυτόματο συγχρονισμό.'],
+'το χαμηλό απόθεμα (κάτω από 50) έρχεται από το Entersoft. Για να το αλλάξετε, κάνετε παραλαβή στο ERP όπως σήμερα.','dash','Άνοιγμα πίνακα')}
+${sec('users',2,'Πελάτες και εγκρίσεις','Κανείς δεν παραγγέλνει χωρίς τη δική σας έγκριση.',[
+'Ο πελάτης κάνει εγγραφή με επωνυμία, ΑΦΜ, email και τηλέφωνο, και δηλώνει αν είναι εστίαση (λιανική) ή μανάβικο (χονδρική).',
+'Στη σελίδα «Πελάτες» ελέγχετε το ΑΦΜ και πατάτε <b>Έγκριση</b> ή <b>Απόρριψη</b>. Μέχρι να εγκριθεί δεν μπορεί να μπει.',
+'Στη στήλη «Ομάδα τιμών» ορίζετε αν βλέπει τιμές <b>λιανικής</b> ή <b>χονδρικής</b>. Ισχύει αμέσως, ακόμη κι αν δήλωσε κάτι άλλο.',
+'Με το <b>Απενεργοποίηση</b> κόβετε την πρόσβαση ενός πελάτη (π.χ. για απλήρωτα). Με το <b>Ενεργοποίηση</b> τον επαναφέρετε.'],
+'στην κανονική εφαρμογή κάθε λογαριασμός συνδέεται με τον κωδικό πελάτη στο Entersoft, ώστε οι παραγγελίες να πηγαίνουν στη σωστή καρτέλα.','users','Άνοιγμα πελατών')}
+${sec('aorders',3,'Παραγγελίες','Όλες οι παραγγελίες από το site, με την ώρα παράδοσης που ζήτησε ο πελάτης.',[
+'Κάθε παραγγελία δείχνει πελάτη, είδη, αξία, την <b>ιδανική μέρα και ζώνη παράδοσης</b> και το σχόλιο του πελάτη.',
+'Η κατάσταση «Καταχωρήθηκε στο Entersoft» σημαίνει ότι η παραγγελία έγινε παραστατικό στο ERP. Από εκεί συνεχίζετε όπως σήμερα (δελτίο, τιμολόγιο).',
+'Πριν σταλεί, η εφαρμογή ελέγχει ζωντανά το απόθεμα στο Entersoft. Ο πελάτης δεν μπορεί να παραγγείλει περισσότερα από τα διαθέσιμα.'],
+'η ώρα που διαλέγει ο πελάτης είναι αίτημα. Αν δεν βγαίνει, τον ενημερώνετε εσείς. Στη φάση 2 αυτό θα γίνεται με αυτόματο μήνυμα.','aorders','Άνοιγμα παραγγελιών')}
+${sec('prods',4,'Προϊόντα και τιμές','Τι φαίνεται στο site, με ποια φωτογραφία και ποια τιμή.',[
+'Κωδικός, μονάδα και απόθεμα έρχονται από το Entersoft και δεν αλλάζουν εδώ.',
+'Γράψτε τιμή <b>λιανικής</b> και <b>χονδρικής</b> στα πεδία. Αποθηκεύεται μόλις φύγετε από το πεδίο. Οι τιμές είναι χωρίς ΦΠΑ.',
+'Πατήστε <b>Ανέβασμα</b> για φωτογραφία. Προτιμήστε τετράγωνη, τουλάχιστον 800×800. Με το <b>Αφαίρεση</b> γυρίζει στο εικονίδιο.',
+'Ξετσεκάρετε το <b>Ενεργό στο e-shop</b> για να κρύψετε ένα είδος (π.χ. εκτός εποχής), χωρίς να το σβήσετε από το ERP.'],
+'στην κανονική εφαρμογή οι τιμές μπορούν να έρχονται κατευθείαν από τους τιμοκαταλόγους του Entersoft. Τότε τις αλλάζετε στο ERP και όχι εδώ.','prods','Άνοιγμα προϊόντων')}
+${sec('offers',5,'Προσφορές','Ειδικές τιμές για επιλεγμένους πελάτες, για περιορισμένο διάστημα.',[
+'Δώστε έναν <b>τίτλο</b>, π.χ. «Εσπεριδοειδή εβδομάδας».',
+'Διαλέξτε <b>παραλήπτες</b>: έναν έναν, ή όλη τη λιανική ή όλη τη χονδρική με ένα κουμπί.',
+'Προσθέστε <b>προϊόντα</b> και γράψτε την τιμή προσφοράς για το καθένα. Στη λίστα βλέπετε δίπλα τις κανονικές τιμές λιανικής και χονδρικής.',
+'Ορίστε <b>μέχρι πότε ισχύει</b>, γράψτε προαιρετικά ένα μήνυμα, και πατήστε <b>Αποστολή προσφοράς</b>.',
+'Δεξιά, στις «Απεσταλμένες», βλέπετε για κάθε πελάτη αν η προσφορά είναι «Νέα» ή αν την αποδέχτηκε.'],
+'ο πελάτης βλέπει την προσφορά στη σελίδα «Προσφορές» του λογαριασμού του. Με την αποδοχή τα είδη μπαίνουν στο καλάθι του με την τιμή της προσφοράς.','offers','Νέα προσφορά')}
+${sec('deliv',6,'Παραδόσεις','Εσείς ορίζετε πότε μπορείτε να παραδώσετε. Ο πελάτης διαλέγει μόνο μέσα σε αυτά τα όρια.',[
+'<b>Ημέρες παράδοσης:</b> τσεκάρετε τις μέρες της εβδομάδας που κάνετε διανομή.',
+'<b>Ώρα κλεισίματος:</b> μετά από αυτή την ώρα δεν δέχεστε παραγγελία για αύριο, π.χ. 22:00.',
+'<b>Μέρες μπροστά:</b> πόσες μέρες νωρίτερα μπορεί να κλείσει κάποιος παράδοση, π.χ. 7.',
+'<b>Κλειστές ημέρες:</b> διαλέξτε ημερομηνία και πατήστε Προσθήκη για αργίες ή άδειες. Με το ✕ την αφαιρείτε.',
+'<b>Ζώνες ώρας:</b> αλλάξτε τις ώρες, το <b>μέγιστο</b> παραγγελιών ανά ζώνη, ή απενεργοποιήστε μια ζώνη. Με το «Νέα ζώνη» προσθέτετε καινούργια.',
+'Στο <b>Πρόγραμμα</b> πάνω βλέπετε πόσο έχει γεμίσει κάθε ζώνη τις επόμενες μέρες (π.χ. 6 / 8).'],
+'όταν μια ζώνη γεμίσει, ο πελάτης τη βλέπει «Πλήρες» και δεν μπορεί να τη διαλέξει. Αν θέλετε να δεχτείτε κι άλλες, ανεβάστε το μέγιστο.','deliv','Άνοιγμα παραδόσεων')}
+${sec('eshop',7,'E-shop','Πώς βλέπει τα προϊόντα κάποιος χωρίς λογαριασμό.',[
+'Οι επισκέπτες βλέπουν τα ενεργά προϊόντα με τιμές λιανικής και μόνο αν κάτι είναι διαθέσιμο, όχι την ακριβή ποσότητα.',
+'Για να παραγγείλουν πρέπει να κάνουν εγγραφή και να τους εγκρίνετε.',
+'Η «E-shop (προβολή)» σας δείχνει ακριβώς αυτό που βλέπει ένας επισκέπτης.'],
+'','eshop','Προβολή e-shop')}
+<section class="panel hsec" id="h-erp"><div class="hhead"><span class="hn">i</span><div><h2>Τι μένει στο Entersoft</h2><p class="meta">Η εφαρμογή δεν αντικαθιστά το ERP. Αυτά συνεχίζετε να τα κάνετε εκεί, όπως σήμερα.</p></div></div>
+<ul class="hsteps"><li>Νέα είδη, κωδικοί και μονάδες μέτρησης</li><li>Απόθεμα: παραλαβές, απογραφή, αποθήκες</li><li>Καρτέλες πελατών, υπόλοιπα και πιστωτικά όρια</li><li>Δελτία αποστολής, τιμολόγια και myDATA</li><li>Τιμοκατάλογοι, αν αποφασίσετε να έρχονται από το ERP</li></ul></section>
+<p class="note">Στο πρωτότυπο οι αλλαγές μένουν μόνο σε αυτόν τον browser. Με το «Επαναφορά δεδομένων δοκιμής» στην οθόνη εισόδου όλα γυρίζουν στην αρχή.</p></div>`}
+function login(){const reg=view==='register';return `<div class="login"><section class="hero"><div class="logo" style="font-size:22px">${crate(40)}Δημητρίου</div>${heroArt()}<div><h1>Παραγγελίες χονδρικής και εστίασης, με το απόθεμα της ημέρας.</h1><p>Φρούτα, λαχανικά και σάλτσες με τις δικές σας τιμές. Η διαθεσιμότητα έρχεται από το Entersoft.</p><button data-v="eshop" style="margin-top:14px;background:var(--on);color:var(--g)">Δείτε τα προϊόντα μας</button></div></section>
+<section class="form">${reg?`<h2>Εγγραφή νέου πελάτη</h2><p class="meta">Μετά την εγγραφή, ο λογαριασμός ελέγχεται από τη Δημητρίου. Μπορείτε να παραγγείλετε μόλις εγκριθεί και σας οριστεί τιμοκατάλογος.</p><form id="regf"><label for="r-b">Επωνυμία επιχείρησης</label><input id="r-b" required><label for="r-n">Υπεύθυνος</label><input id="r-n" required><label for="r-a">ΑΦΜ</label><input id="r-a" required inputmode="numeric" pattern="[0-9]{9}" title="9 ψηφία"><label for="r-e">Email</label><input id="r-e" type="email" required autocomplete="username"><label for="r-t">Τηλέφωνο</label><input id="r-t" type="tel" required><label for="r-p">Κωδικός (τουλάχιστον 6 χαρακτήρες)</label><input id="r-p" type="password" required minlength="6" autocomplete="new-password"><label for="r-p2">Επανάληψη κωδικού</label><input id="r-p2" type="password" required minlength="6" autocomplete="new-password"><label for="r-g">Τύπος</label><select id="r-g"><option value="retail">Εστίαση / λιανική</option><option value="wholesale">Μανάβικο / χονδρική</option></select>${loginMsg?`<p class="msg">${loginMsg}</p>`:''}<button class="pri" style="width:100%;margin-top:16px">Υποβολή εγγραφής</button></form><button class="ghost" data-v="login" style="margin-top:10px;width:100%">Πίσω στην είσοδο</button>`
+:`<h2>Είσοδος πελάτη</h2><p class="meta">Οι παραγγελίες γίνονται μόνο από εγγεγραμμένους πελάτες που έχει εγκρίνει η Δημητρίου.</p><form id="logf"><label for="l-e">Email</label><input id="l-e" type="email" required autocomplete="username" placeholder="you@business.gr"><label for="l-p">Κωδικός</label><input id="l-p" type="password" required autocomplete="current-password">${loginMsg?`<p class="msg">${loginMsg}</p>`:''}<button class="pri" style="width:100%;margin-top:16px">Είσοδος</button></form><button class="ghost" data-v="register" style="margin-top:10px;width:100%">Νέος πελάτης; Κάντε εγγραφή</button>
+<h3 style="margin-top:28px">Λογαριασμοί δοκιμής</h3><p class="note">Πατήστε έναν για να συμπληρωθούν τα στοιχεία, μετά «Είσοδος». Ο κωδικός είναι 1234 (admin για τη διαχείριση). Οι νέες εγγραφές εμφανίζονται κι αυτές εδώ.</p><div class="demo">${S.users.map(u=>`<button data-fill="${u.id}"><span><b>${esc(u.biz)}</b><br><span class="meta">${esc(u.email)}</span></span><span class="row" style="gap:6px">${u.status==='pending'?'<span class="tag t-p">Σε αναμονή</span>':u.status==='rejected'?'<span class="tag t-r">Απορρίφθηκε</span>':''}<span class="tag ${GT[u.group]}">${GN[u.group]}</span></span></button>`).join('')}</div><button class="ghost" data-act="reset">Επαναφορά δεδομένων δοκιμής</button>`}</section></div>`}
+const heroArt=()=>{let s=7,r=()=>(s=s*16807%2147483647)/2147483647,f='';const cols=['#e0402a','#f08a1c','#f2cf2a','#c7322b','#6cbf4a','#e0402a'];for(let i=0;i<26;i++){const x=40+r()*320,y=60+r()*40,rr=16+r()*10;f+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(0)}" fill="${cols[i%6]}"/><circle cx="${(x-rr/3).toFixed(0)}" cy="${(y-rr/3).toFixed(0)}" r="${(rr/4).toFixed(0)}" fill="#fff" opacity=".25"/>`}
+return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="200" cy="192" rx="190" ry="8" fill="#000" opacity=".2"/>${f}<rect x="20" y="100" width="360" height="90" rx="6" fill="#c8894a"/><rect x="20" y="100" width="360" height="10" fill="#e0a465"/><path d="M20 130h360M20 160h360" stroke="#8d5a2a" stroke-width="5"/><rect x="40" y="110" width="12" height="80" fill="#a8703b"/><rect x="348" y="110" width="12" height="80" fill="#a8703b"/><rect x="150" y="136" width="100" height="22" rx="3" fill="#f6efe2"/><text x="200" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="#1d5a2c" font-family="Commissioner,sans-serif">ΚΑΤΗΓΟΡΙΑ Α</text></svg>`};
+
+const pubTop=()=>`<header class="top"><div class="logo">${crate(30)}Δημητρίου</div><nav><button data-v="eshop" class="on">Προϊόντα</button></nav><div class="who"><button class="ghost" data-v="login" style="color:inherit;border-color:currentColor">Είσοδος</button><button data-v="register" style="background:var(--on);color:var(--g)">Εγγραφή</button></div></header>`;
+const avail=p=>me&&me.group!=='admin'?stockTxt(p):p.stock<=0?'<span class="stock no">Προσωρινά εξαντλημένο</span>':p.stock<50?'<span class="stock lo">Περιορισμένη διαθεσιμότητα</span>':'<span class="stock ok">Διαθέσιμο</span>';
+const buyBtn=p=>!me?`<button class="ghost" data-v="login" style="width:100%">Είσοδος για παραγγελία</button>`:me.group==='admin'?'':p.stock<=0?'<button class="ghost" disabled style="width:100%">Μη διαθέσιμο</button>':`<div class="qty"><button data-dec="${p.id}" aria-label="Λιγότερο">−</button><input id="qty-${p.id}${det===p.id?'-m':''}" inputmode="numeric" value="${cart[p.id]?.qty||''}" placeholder="0" data-set="${p.id}" aria-label="Ποσότητα"><button data-inc="${p.id}" aria-label="Περισσότερο">+</button></div>`;
+const cust=()=>me&&me.group!=='admin';
+const pr=p=>cust()?price(me,p):p.ret;
+function delPicker(){const ds=availDates();if(!ds.length)return '<p class="msg">Δεν υπάρχουν διαθέσιμες ημέρες παράδοσης. Επικοινωνήστε με τη Δημητρίου.</p>';
+if(!delSel||!ds.includes(delSel.date))delSel={date:ds[0],slot:null};const sl=actSlots(),free=x=>booked(delSel.date,x.id)<x.cap;
+if(!sl.some(x=>x.id===delSel.slot&&free(x)))delSel.slot=(sl.find(free)||{}).id||null;
+return `<label>Ημέρα παράδοσης</label><div class="dchips">${ds.map(k=>{const d=pd(k);return `<button class="dchip ${k===delSel.date?'on':''}" data-dd="${k}" aria-pressed="${k===delSel.date}">${DN[d.getDay()]}<b>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</b></button>`}).join('')}</div>
+<label>Ιδανική ώρα παράδοσης</label><div class="slots">${sl.map(x=>{const left=x.cap-booked(delSel.date,x.id);return `<button class="slot ${x.id===delSel.slot?'on':''}" data-ds="${x.id}" ${left<=0?'disabled':''} aria-pressed="${x.id===delSel.slot}"><span>${esc(x.label)}</span><span class="meta">${left<=0?'Πλήρες':left<=2?`Μόνο ${left} θέσεις`:'Διαθέσιμο'}</span></button>`}).join('')}</div>
+<p class="note" style="margin:6px 0 0">Παραγγελίες για την επόμενη μέρα έως τις ${esc(S.delivery.cutoff)}. Η Δημητρίου επιβεβαιώνει την ώρα παράδοσης.</p>`}
+function cartBox(){const items=cartItems(),t=total(items);
+return `<aside class="cart" id="cart"><h2>Καλάθι</h2>${items.length?items.map(i=>{const p=P(i.pid);return `<div class="line"><span><b>${esc(p.name)}</b><br><span class="meta">${i.qty} ${esc(p.unit)} × ${eur(i.price)}${i.offer?' · <span class="tag t-ok">προσφορά</span>':''}</span></span><span class="num">${eur(i.qty*i.price)}</span><button class="x" data-rm="${p.id}">Αφαίρεση</button></div>`}).join('')+`<div class="sum"><span>Καθαρή αξία</span><span class="num">${eur(t)}</span><span>ΦΠΑ 13%</span><span class="num">${eur(t*.13)}</span><span><b>Σύνολο</b></span><b class="num">${eur(t*1.13)}</b></div>
+${delPicker()}<label for="cm">Σχόλιο</label><input id="cm" placeholder="π.χ. ντομάτες όχι πολύ ώριμες"><button class="pri" data-act="order" style="width:100%;margin-top:14px" ${busy?'disabled':''}>${busy?'Έλεγχος διαθεσιμότητας στο Entersoft…':'Αποστολή παραγγελίας'}</button>`:'<p class="empty">Προσθέστε προϊόντα με τα κουμπιά + ή επαναλάβετε μια προηγούμενη παραγγελία από «Οι παραγγελίες μου».</p>'}</aside>`}
+function eshop(){const act=S.products.filter(p=>p.active!==false),ql=es.q.toLowerCase();
+const l=act.filter(p=>(es.cat==='all'||p.cat===es.cat)&&(p.name+' '+p.origin+' '+p.code).toLowerCase().includes(ql)&&(!es.stock||p.stock>0));
+const so={name:(a,b)=>a.name.localeCompare(b.name,'el'),asc:(a,b)=>pr(a)-pr(b),desc:(a,b)=>pr(b)-pr(a)}[es.sort];l.sort(so);
+const n=c=>act.filter(p=>c==='all'||p.cat===c).length,items=cust()?cartItems():[],d=det&&P(det);
+const head=cust()?`<div class="wrap" style="padding-bottom:0"><div class="row" style="justify-content:space-between"><h1>Προϊόντα</h1>${syncLine()}</div><p class="meta" style="margin:6px 0 0">Βλέπετε τις δικές σας τιμές <b>${GN[me.group].toLowerCase()}ς</b>, χωρίς ΦΠΑ. Οι ποσότητες περιορίζονται στο διαθέσιμο απόθεμα.</p></div>`
+:`<section class="band eban"><div><h1>Φρέσκα φρούτα, λαχανικά και σάλτσες για την επιχείρησή σας</h1><p>${act.length} ενεργά προϊόντα. Τιμές λιανικής ανά μονάδα, χωρίς ΦΠΑ. ${me?'Προβολή όπως τη βλέπει ένας επισκέπτης.':'Για να παραγγείλετε χρειάζεστε εγκεκριμένο λογαριασμό.'}</p>${!me?'<div class="row" style="margin-top:14px"><button class="pri" data-v="register">Εγγραφή πελάτη</button><button class="ghost" data-v="login">Έχω λογαριασμό</button></div>':''}</div>${heroArt()}</section>`;
+const grid=`<section><div class="etools">${[['all','Όλα'],...Object.entries(CATS)].map(([k,lb])=>`<button class="chip ${es.cat===k?'on':''}" data-ecat="${k}">${lb} (${n(k)})</button>`).join('')}</div>
+<div class="etools"><input id="eq" type="search" placeholder="Αναζήτηση προϊόντος ή κωδικού" value="${esc(es.q)}" aria-label="Αναζήτηση"><select id="esort" aria-label="Ταξινόμηση"><option value="name" ${es.sort==='name'?'selected':''}>Αλφαβητικά</option><option value="asc" ${es.sort==='asc'?'selected':''}>Τιμή: χαμηλή → υψηλή</option><option value="desc" ${es.sort==='desc'?'selected':''}>Τιμή: υψηλή → χαμηλή</option></select><label class="chk"><input type="checkbox" id="estock" ${es.stock?'checked':''}>Μόνο διαθέσιμα</label></div>
+<p class="meta">${l.length} προϊόντα</p><div class="egrid">${l.map(p=>`<article class="ep ${cust()&&p.stock>0&&p.stock<50?'low':''}"><button class="pic" data-det="${p.id}" aria-label="${esc(p.name)}: λεπτομέρειες">${photo(p)}</button><span class="meta">${CATS[p.cat]} · ${esc(p.origin)}</span><h3><button data-det="${p.id}">${esc(p.name)}</button></h3><span class="price">${eur(pr(p))} <small>/ ${esc(p.unit)}</small></span><span class="vat">${eur(pr(p)*1.13)} με ΦΠΑ</span>${avail(p)}<div class="act">${buyBtn(p)}</div></article>`).join('')||'<p class="empty">Δεν βρέθηκαν προϊόντα με αυτά τα φίλτρα.</p>'}</div></section>`;
+return head+`<div class="wrap" style="padding-top:8px">${cust()?`<div class="shop">${grid}${cartBox()}</div>`:grid}</div>
+${items.length?`<div class="mob"><span><b>${items.length} ${items.length===1?'είδος':'είδη'}</b> · ${eur(total(items)*1.13)}</span><button data-act="tocart">Καλάθι</button></div>`:''}
+${d?`<div class="ov"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(d.name)}"><div class="pic">${photo(d)}</div><div><div class="row" style="justify-content:space-between"><span class="meta">${CATS[d.cat]}</span><button class="ghost" data-close="1" aria-label="Κλείσιμο">✕</button></div><h2>${esc(d.name)}</h2><p class="price" style="margin:10px 0 0">${eur(pr(d))} <small>/ ${esc(d.unit)}</small></p><span class="vat">${eur(pr(d)*1.13)} με ΦΠΑ 13%</span><dl class="facts"><dt>Κωδικός</dt><dd>${esc(d.code)}</dd><dt>Προέλευση</dt><dd>${esc(d.origin)}</dd><dt>Μονάδα</dt><dd>${esc(d.unit)}</dd><dt>Περιγραφή</dt><dd>${esc(d.info)}</dd><dt>Διαθεσιμότητα</dt><dd>${avail(d)}</dd></dl>${buyBtn(d)}</div></div></div>`:''}`}
+function render(){const a=document.getElementById('app');if(view==='eshop'||view==='shop'){a.innerHTML=(me?top():pubTop())+eshop()+'<div class="wrap" style="padding-top:0"><p class="note">Πρωτότυπο με δοκιμαστικά δεδομένα. Το Entersoft προσομοιώνεται, οι αλλαγές μένουν μόνο σε αυτόν τον browser.</p><details class="cred"><summary>Πηγές φωτογραφιών (ενδεικτικές, από Flickr με άδεια CC BY 2.0)</summary><ul>'+CRED.map(([id,t,c,l,u])=>`<li>${esc(P(id).name)}: <a href="${esc(u)}">“${esc(t)}”</a> από ${esc(c)}, ${esc(l)}</li>`).join('')+'</ul></details></div>';return}
+if(!me){a.innerHTML=login();document.body.style.height='100%';return}
+if(me.group!=='admin'&&ADMIN_V.includes(view))view='eshop';
+a.innerHTML=top()+({shop:eshop,myoffers,myorders:()=>`<div class="wrap"><h1>Οι παραγγελίες μου</h1><p class="meta">Με το «Ξανά» η παραγγελία ξαναμπαίνει στο καλάθι, με τις σημερινές τιμές και το σημερινό απόθεμα.</p><div class="panel" style="margin-top:16px">${ordersTable(S.orders.filter(o=>o.user===me.id),false)}</div></div>`,dash,aorders:()=>`<div class="wrap"><h1>Παραγγελίες</h1><div class="panel" style="margin-top:16px">${ordersTable(S.orders,true)}</div></div>`,users,prods,offers,deliv,help}[view])()+'<p class="note wrap" style="padding-top:0">Πρωτότυπο με δοκιμαστικά δεδομένα. Το Entersoft προσομοιώνεται, οι αλλαγές μένουν μόνο σε αυτόν τον browser.</p>'}
+const setQty=(id,n)=>{const p=P(id);n=Math.max(0,Math.min(p.stock,Math.round(n)||0));if(n>=p.stock&&n>0)toast(`Μέγιστη διαθέσιμη ποσότητα: ${p.stock} ${p.unit}`);if(n)cart[id]={...(cart[id]||{}),qty:n};else delete cart[id];render()};
+
+document.addEventListener('click',e=>{if(e.target.classList?.contains('ov')){det=null;render();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.v){view=d.v;det=null;loginMsg='';render();scrollTo(0,0)}
+else if(d.close){det=null;render()}
+else if(d.det){det=+d.det;render()}
+else if(d.dd){delSel={date:d.dd,slot:delSel?.slot};render()}
+else if(d.ds){delSel={...delSel,slot:d.ds};render()}
+else if(d.slx){S.delivery.slots.splice(+d.slx,1);save();render()}
+else if(d.bx){S.delivery.blocked=S.delivery.blocked.filter(k=>k!==d.bx);save();render()}
+else if(d.act==='addslot'){S.delivery.slots.push({id:'s'+Date.now(),label:'15:00–18:00',cap:5,on:true});save();render()}
+else if(d.act==='addblock'){const v=document.getElementById('dl-bd').value;if(v&&!S.delivery.blocked.includes(v)){S.delivery.blocked.push(v);save();render();toast('Η ημέρα έκλεισε για παραδόσεις')}}
+else if(d.unphoto){delete P(+d.unphoto).photo;save();render();toast('Η φωτογραφία αφαιρέθηκε')}
+else if(d.ecat){es.cat=d.ecat;render()}
+else if(d.fill){const u=U(+d.fill);loginMsg='';render();document.getElementById('l-e').value=u.email;document.getElementById('l-p').value=u.pw;document.getElementById('l-p').focus()}
+else if(d.no){U(+d.no).status='rejected';save();render();toast('Η εγγραφή απορρίφθηκε')}
+else if(d.cat){cat=d.cat;render()}
+else if(d.inc)setQty(+d.inc,(cart[d.inc]?.qty||0)+1);
+else if(d.dec)setQty(+d.dec,(cart[d.dec]?.qty||0)-1);
+else if(d.rm){delete cart[d.rm];render()}
+else if(d.re){const o=S.orders.find(x=>x.id==d.re);let cut=0;o.items.forEach(i=>{const p=P(i.pid),n=Math.min(i.qty,p.stock);if(n<i.qty)cut++;if(n)cart[i.pid]={qty:n}});view='eshop';render();toast(cut?`Προστέθηκε. ${cut} είδη περιορίστηκαν λόγω αποθέματος.`:'Η παραγγελία μπήκε στο καλάθι')}
+else if(d.accept){const o=S.offers.find(x=>x.id==d.accept);o.items.forEach(i=>{const p=P(i.pid),n=Math.min(p.stock,+document.getElementById(`oq-${o.id}-${i.pid}`).value||0);if(n)cart[i.pid]={qty:n,price:i.price,offer:o.no}});o.status[me.id]='Αποδεκτή';save();view='eshop';render();toast('Η προσφορά μπήκε στο καλάθι')}
+else if(d.ok){U(+d.ok).status='active';save();render();toast('Ο πελάτης εγκρίθηκε')}
+else if(d.pick){S.users.filter(u=>u.group===d.pick&&u.status==='active').forEach(u=>{if(!draft.to.includes(u.id))draft.to.push(u.id)});keepDraft();render()}
+else if(d.dx){keepDraft();draft.items.splice(+d.dx,1);render()}
+else if(d.act==='additem'){keepDraft();const pid=+document.getElementById('of-p').value;if(!draft.items.some(i=>i.pid===pid))draft.items.push({pid,price:+(P(pid).whs*.95).toFixed(2)});render()}
+else if(d.act==='send'){keepDraft();if(!draft.title||!draft.to.length||!draft.items.length){toast('Χρειάζονται τίτλος, παραλήπτες και τουλάχιστον ένα προϊόν');return}
+const st={};draft.to.forEach(id=>st[id]='Νέα');S.offers.push({...draft,id:Date.now(),no:'ΠΡΟ-'+(77+S.offers.length),until:draft.until||'2026-12-31',sent:now().slice(0,5),status:st});draft=null;save();render();toast('Η προσφορά στάλθηκε')}
+else if(d.act==='order'){if(me.status!=='active'){toast('Ο λογαριασμός δεν είναι εγκεκριμένος');return}if(!delSel||!delSel.slot){toast('Διαλέξτε ημέρα και ώρα παράδοσης');return}if(booked(delSel.date,delSel.slot)>=(S.delivery.slots.find(x=>x.id===delSel.slot)||{cap:0}).cap){toast('Η ζώνη μόλις γέμισε. Διαλέξτε άλλη ώρα.');render();return}const note=document.getElementById('cm')?.value.trim()||'';busy=true;render();setTimeout(()=>{busy=false;const items=cartItems(),bad=items.filter(i=>i.qty>P(i.pid).stock);if(bad.length){toast('Άλλαξε το απόθεμα. Ελέγξτε το καλάθι.');render();return}
+items.forEach(i=>P(i.pid).stock-=i.qty);const no='ΠΑΡ-'+(1041+S.orders.length);S.orders.push({id:Date.now(),no,user:me.id,date:now(),items:items.map(({pid,qty,price})=>({pid,qty,price})),status:'Καταχωρήθηκε στο Entersoft',deliv:{...delSel},note});cart={};save();view='myorders';render();toast(`Η παραγγελία ${no} καταχωρήθηκε`)},900)}
+else if(d.act==='sync'){S.products.forEach(p=>{if(p.stock>0)p.stock=Math.max(0,p.stock+Math.round((Math.random()-.4)*p.stock*.1))});S.sync=now().slice(6);save();render();toast('Συγχρονίστηκε με το Entersoft')}
+else if(d.act==='tocart')document.getElementById('cart').scrollIntoView({behavior:'smooth'});
+else if(d.act==='logout'){me=null;view='login';render()}
+else if(d.act==='reset'){S=seed();save();render();toast('Τα δεδομένα επανήλθαν')}
+});
+function keepDraft(){if(!draft)return;const g=id=>document.getElementById(id);if(g('of-t')){draft.title=g('of-t').value.trim();draft.until=g('of-u').value;draft.note=g('of-n').value.trim();draft.items.forEach((i,n)=>{const v=parseFloat(String(g('di-'+n).value).replace(',','.'));if(v>0)i.price=v})}}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.set)setQty(+d.set,+t.value);
+else if(d.dday){const i=+d.dday,D=S.delivery;D.days=t.checked?[...D.days,i]:D.days.filter(x=>x!==i);save();render()}
+else if(t.id==='dl-cut'&&t.value){S.delivery.cutoff=t.value;save();render()}
+else if(t.id==='dl-hor'){S.delivery.horizon=Math.max(1,Math.min(30,+t.value||7));save();render()}
+else if(d.sl){const x=S.delivery.slots[+d.sl];if(d.k==='on')x.on=t.checked;else if(d.k==='cap')x.cap=Math.max(1,+t.value||1);else x.label=t.value.trim()||x.label;save();render()}
+else if(t.id==='esort'){es.sort=t.value;render()}
+else if(t.id==='estock'){es.stock=t.checked;render()}
+else if(d.photo&&t.files[0]){const id=+d.photo,fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=480,sz=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,z,z);P(id).photo=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('b2b-dimitriou-4',JSON.stringify(S));toast('Η φωτογραφία αποθηκεύτηκε')}catch(e){toast('Η φωτογραφία φαίνεται τώρα, αλλά ο browser δεν έχει χώρο να την κρατήσει')}render()};im.onerror=()=>toast('Το αρχείο δεν είναι εικόνα');im.src=fr.result};fr.readAsDataURL(t.files[0])}
+else if(d.active){P(+d.active).active=t.checked;save();render();toast(t.checked?'Το προϊόν εμφανίζεται στο e-shop':'Το προϊόν αποσύρθηκε από το e-shop')}
+else if(d.grp){U(+d.grp).group=t.value;save();toast('Η ομάδα τιμών άλλαξε')}
+else if(d.st){S.orders.find(o=>o.id==d.st).status=t.value;save()}
+else if(d.pr){const v=parseFloat(t.value.replace(',','.'));if(v>0){P(+d.pr)[d.k]=v;save();toast('Η τιμή αποθηκεύτηκε')}}
+else if(d.to){keepDraft();const id=+d.to;draft.to=t.checked?[...draft.to,id]:draft.to.filter(x=>x!==id)}});
+document.addEventListener('input',e=>{if(e.target.id==='eq'){es.q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('eq');n.focus();n.setSelectionRange(pos,pos)}
+else if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&det){det=null;render()}});
+document.addEventListener('submit',e=>{e.preventDefault();const g=id=>document.getElementById(id)?.value.trim();
+if(e.target.id==='regf'){const em=g('r-e').toLowerCase();
+if(S.users.some(u=>u.email.toLowerCase()===em)){loginMsg='Υπάρχει ήδη λογαριασμός με αυτό το email.';keepReg();return}
+if(!/^\d{9}$/.test(g('r-a'))){loginMsg='Το ΑΦΜ πρέπει να έχει 9 ψηφία.';keepReg();return}
+if(S.users.some(u=>u.afm===g('r-a'))){loginMsg='Υπάρχει ήδη λογαριασμός με αυτό το ΑΦΜ.';keepReg();return}
+if(g('r-p')!==g('r-p2')){loginMsg='Οι κωδικοί δεν ταιριάζουν.';keepReg();return}
+S.users.push({id:Date.now(),biz:g('r-b'),name:g('r-n'),afm:g('r-a'),email:em,tel:g('r-t'),pw:g('r-p'),group:g('r-g'),status:'pending'});save();view='login';loginMsg='Η εγγραφή ολοκληρώθηκε. Θα μπορείτε να παραγγείλετε μόλις εγκριθεί ο λογαριασμός σας.';render()}
+else{const u=S.users.find(u=>u.email.toLowerCase()===g('l-e').toLowerCase()&&u.pw===document.getElementById('l-p').value);
+if(!u)loginMsg='Λάθος email ή κωδικός.';
+else if(u.status==='pending')loginMsg='Ο λογαριασμός σας περιμένει έγκριση από τη Δημητρίου. Θα ενημερωθείτε μόλις ενεργοποιηθεί.';
+else if(u.status==='rejected')loginMsg='Ο λογαριασμός δεν είναι ενεργός. Επικοινωνήστε με τη Δημητρίου.';
+else{loginMsg='';me=u;cart={};view=me.group==='admin'?'dash':'eshop';render();return}
+const em=g('l-e');render();document.getElementById('l-e').value=em}});
+function keepReg(){const ids=['r-b','r-n','r-a','r-e','r-t','r-g'],v=ids.map(i=>document.getElementById(i).value);render();ids.forEach((i,n)=>document.getElementById(i).value=v[n])}
+view=location.hash==='#eshop'?'eshop':'login';render();
+}
+</script>
+</body>
+</html>
