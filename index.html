@@ -389,7 +389,7 @@ const avail=p=>me&&me.group!=='admin'?stockTxt(p):p.stock<=0?'<span class="stock
 const buyBtn=p=>!me?`<button class="ghost" data-v="login" style="width:100%">Είσοδος για παραγγελία</button>`:me.group==='admin'?'':p.stock<=0?'<button class="ghost" disabled style="width:100%">Μη διαθέσιμο</button>':`<div class="qty"><button data-dec="${p.id}" aria-label="Λιγότερο">−</button><input id="qty-${p.id}${det===p.id?'-m':''}" inputmode="numeric" value="${cart[p.id]?.qty||''}" placeholder="0" data-set="${p.id}" aria-label="Ποσότητα"><button data-inc="${p.id}" aria-label="Περισσότερο">+</button></div>`;
 const cust=()=>me&&me.group!=='admin';
 const pr=p=>cust()?price(me,p):p.ret;
-function delPicker(){const ds=availDates();if(!ds.length)return '<p class="msg">Δεν υπάρχουν διαθέσιμες ημέρες παράδοσης. Επικοινωνήστε με τη Δημητρίου.</p>';
+function delPicker(){const ds=availDates();if(!ds.length)return '<p class="msg">Δεν υπάρχουν διαθέσιμες ημέρες παράδοσης. Επικοινωνήστε με τον Δημητρίου.</p>';
 if(!delSel||!ds.includes(delSel.date))delSel={date:ds[0],slot:null};const sl=actSlots(),free=x=>booked(delSel.date,x.id)<x.cap;
 if(!sl.some(x=>x.id===delSel.slot&&free(x)))delSel.slot=(sl.find(free)||{}).id||null;
 return `<label>Ημέρα παράδοσης</label><div class="dchips">${ds.map(k=>{const d=pd(k);return `<button class="dchip ${k===delSel.date?'on':''}" data-dd="${k}" aria-pressed="${k===delSel.date}">${DN[d.getDay()]}<b>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</b></button>`}).join('')}</div>
@@ -480,7 +480,7 @@ S.users.push({id:Date.now(),biz:g('r-b'),name:g('r-n'),afm:g('r-a'),email:em,tel
 else{const u=S.users.find(u=>u.email.toLowerCase()===g('l-e').toLowerCase()&&u.pw===document.getElementById('l-p').value);
 if(!u)loginMsg='Λάθος email ή κωδικός.';
 else if(u.status==='pending')loginMsg='Ο λογαριασμός σας περιμένει έγκριση από τον Δημητρίου. Θα ενημερωθείτε μόλις ενεργοποιηθεί.';
-else if(u.status==='rejected')loginMsg='Ο λογαριασμός δεν είναι ενεργός. Επικοινωνήστε με τη Δημητρίου.';
+else if(u.status==='rejected')loginMsg='Ο λογαριασμός δεν είναι ενεργός. Επικοινωνήστε με τον Δημητρίου.';
 else{loginMsg='';me=u;cart={};view=me.group==='admin'?'dash':'eshop';render();return}
 const em=g('l-e');render();document.getElementById('l-e').value=em}});
 function keepReg(){const ids=['r-b','r-n','r-a','r-e','r-t','r-g'],v=ids.map(i=>document.getElementById(i).value);render();ids.forEach((i,n)=>document.getElementById(i).value=v[n])}
