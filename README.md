@@ -6,7 +6,8 @@
 Ανοίξτε το `index.html` στον browser.
 
 ## Λογαριασμοί δοκιμής
-- Πελάτες: `limani@demo.gr`, `kalathi@demo.gr`, `burgerlab@demo.gr` – κωδικός `1234`
+- Λιανική (καταναλωτής, ελάχιστη παραγγελία 60 € με ΦΠΑ): `maria@demo.gr` – κωδικός `1234`
+- Χονδρική (επιχείρηση): `limani@demo.gr`, `kalathi@demo.gr`, `burgerlab@demo.gr` – κωδικός `1234`
 - Διαχειριστής: `admin@dimitriou.gr` – κωδικός `admin`
 
 Τα δεδομένα μένουν στο localStorage του browser. Το Entersoft προσομοιώνεται.
